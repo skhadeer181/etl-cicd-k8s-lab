@@ -19,6 +19,7 @@ on:
 
 permissions:
   contents: read
+  packages: write
 
 jobs:
   ci:
@@ -51,7 +52,29 @@ jobs:
         run: pytest --cov=job --cov-report=term-missing --cov-fail-under=80
 
       - name: Build Docker image
-        run: docker build --build-arg JOB_DIR=$JOB_DIR -t $APP_NAME:ci .
+        run: |
+          docker build \
+            --build-arg JOB_DIR=$JOB_DIR \
+            --label org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }} \
+            -t $APP_NAME:ci .
 
       - name: Smoke test the image
         run: docker run --rm -e ENV=DEV $APP_NAME:ci
+
+      - name: Login to GHCR
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Tag and push image
+        if: github.event_name != 'pull_request'
+        run: |
+          OWNER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          IMAGE=ghcr.io/$OWNER/$APP_NAME/dev
+          docker tag $APP_NAME:ci $IMAGE:latest
+          docker tag $APP_NAME:ci $IMAGE:${{ github.sha }}
+          docker push $IMAGE:latest
+          docker push $IMAGE:${{ github.sha }}
