@@ -1,0 +1,9 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "etl_framework"
+version = "0.1.0"
+description = "Shared ETL helpers: logging and exit codes"
+requires-python = ">=3.13"
