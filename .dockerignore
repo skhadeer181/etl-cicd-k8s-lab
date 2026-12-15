@@ -1,0 +1,11 @@
+.git
+.venv
+.github
+__pycache__
+.pytest_cache
+tests
+k8s
+run-bat
+.env
+etl_framework/build
+etl_framework/etl_framework
